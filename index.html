@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Chess</title>
+
+<script type="module">
+import { Chess } from "https://esm.sh/chess.js@1.4.0";
+
+const chess = new Chess();
+
+const pieces = {
+  K:"♔", Q:"♕", R:"♖", B:"♗", N:"♘", P:"♙",
+  k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟"
+};
+
+let selected = null;
+let legalSquares = [];
+let history = [];
+
+const board = document.getElementById("board");
+
+function drawBoard() {
+  board.innerHTML = "";
+
+  const files = "abcdefgh";
+
+  for(let row=0; row<8; row++) {
+    for(let col=0; col<8; col++) {
+      const square = files[col] + (8-row);
+      const piece = chess.get(square);
+
+      const cell = document.createElement("div");
+      cell.className = "square " +
+        ((row+col)%2===0 ? "light":"dark");
+
+      if(selected === square) cell.classList.add("selected");
+
+      if(legalSquares.includes(square)) {
+        cell.classList.add("possible");
+      }
+
+      if(piece) {
+        const symbol = pieces[
+          piece.color === "w" ?
+          piece.type.toUpperCase() : piece.type
+        ];
+
+        const span = document.createElement("span");
+        span.className = "piece " +
+          (piece.color === "w" ? "white":"black");
+        span.textContent = symbol;
+        cell.appendChild(span);
+      }
+
+      cell.addEventListener("click", () => clickSquare(square));
+
+      board.appendChild(cell);
+    }
+  }
+
+  updateInfo();
+}
+
+function clickSquare(square) {
+  if(chess.isGameOver()) return;
+
+  const piece = chess.get(square);
+
+  if(selected) {
+    if(legalSquares.includes(square)) {
+      let promotion;
+
+      const movingPiece = chess.get(selected);
+
+      if(movingPiece?.type === "p" &&
+        (square.endsWith("8") || square.endsWith("1"))) {
+        promotion = prompt(
+          "Promote to: queen, rook, bishop, or knight?",
+          "queen"
+        );
+
+        const choices = {
+          queen:"q", rook:"r",
+          bishop:"b", knight:"n"
+        };
+
+        promotion = choices[(promotion || "queen").toLowerCase()] || "q";
+      }
+
+      try {
+        const move = chess.move({
+          from:selected,
+          to:square,
+          promotion:promotion || "q"
+        });
+
+        if(move) {
+          history.push(move);
+          selected = null;
+          legalSquares = [];
+          drawBoard();
+          updateMoves();
+          return;
+        }
+      } catch(e) {}
+    }
+
+    if(piece && piece.color === chess.turn()) {
+      selectPiece(square);
+    } else {
+      selected = null;
+      legalSquares = [];
+    }
+  } else if(piece && piece.color === chess.turn()) {
+    selectPiece(square);
+  }
+
+  drawBoard();
+}
+
+function selectPiece(square) {
+  selected = square;
+
+  legalSquares = chess.moves({
+    square:square,
+    verbose:true
+  }).map(move => move.to);
+}
+
+function updateInfo() {
+  const status = document.getElementById("status");
+
+  if(chess.isCheckmate()) {
+    status.textContent =
+      "CHECKMATE! " +
+      (chess.turn() === "w" ? "Black":"White") +
+      " wins!";
+  } else if(chess.isDraw()) {
+    status.textContent = "DRAW!";
+  } else {
+    status.textContent =
+      (chess.turn() === "w" ? "White":"Black") +
+      " to move" +
+      (chess.isCheck() ? " — CHECK!" : "");
+  }
+}
+
+function updateMoves() {
+  const list = document.getElementById("moves");
+  list.innerHTML = "";
+
+  history.forEach((move,i) => {
+    const item = document.createElement("span");
+    item.textContent = move.san + " ";
+    list.appendChild(item);
+  });
+}
+
+function undoMove() {
+  const move = chess.undo();
+
+  if(move) {
+    history.pop();
+    selected = null;
+    legalSquares = [];
+    drawBoard();
+    updateMoves();
+  }
+}
+
+function restartGame() {
+  chess.reset();
+  history = [];
+  selected = null;
+  legalSquares = [];
+  drawBoard();
+  updateMoves();
+}
+
+document.getElementById("undo").onclick = undoMove;
+document.getElementById("restart").onclick = restartGame;
+
+drawBoard();
+</script>
+
+<style>
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  min-height:100vh;
+  background:#101522;
+  color:white;
+  font-family:Arial,sans-serif;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+header {
+  text-align:center;
+  padding:20px;
+}
+
+h1 {
+  margin:0;
+  font-size:36px;
+  color:#f4c95d;
+}
+
+.subtitle {
+  color:#aab2c5;
+  margin-top:8px;
+}
+
+.container {
+  width:min(95vw,550px);
+  padding:12px;
+}
+
+#status {
+  background:#202b40;
+  padding:15px;
+  border-radius:10px;
+  text-align:center;
+  margin-bottom:15px;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#board {
+  width:100%;
+  aspect-ratio:1;
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  border:5px solid #263248;
+  border-radius:5px;
+  overflow:hidden;
+}
+
+.square {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+  cursor:pointer;
+  aspect-ratio:1;
+  user-select:none;
+}
+
+.light {
+  background:#eeeed2;
+}
+
+.dark {
+  background:#769656;
+}
+
+.square.selected {
+  background:#f6f669;
+}
+
+.square.possible::after {
+  content:"";
+  position:absolute;
+  width:25%;
+  height:25%;
+  border-radius:50%;
+  background:rgba(20,30,20,.4);
+}
+
+.piece {
+  font-family:"DejaVu Sans","Segoe UI Symbol",serif;
+  font-size:clamp(25px,8vw,57px);
+  line-height:1;
+  z-index:1;
+  cursor:pointer;
+}
+
+.white {
+  color:#fff;
+  text-shadow:1px 2px 2px #222;
+}
+
+.black {
+  color:#171717;
+  text-shadow:1px 1px 1px #aaa;
+}
+
+.controls {
+  display:flex;
+  gap:10px;
+  margin-top:15px;
+}
+
+button {
+  flex:1;
+  padding:13px;
+  border:0;
+  border-radius:8px;
+  background:#f4c95d;
+  color:#151a25;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover {
+  background:#ffe18a;
+}
+
+.moves-box {
+  margin-top:18px;
+  background:#202b40;
+  border-radius:10px;
+  padding:15px;
+}
+
+.moves-box h3 {
+  margin-top:0;
+  color:#f4c95d;
+}
+
+#moves {
+  line-height:2;
+  overflow-wrap:anywhere;
+  color:#ddd;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>♟ CHESS ♟</h1>
+  <div class="subtitle">Ultimate Chess Arena</div>
+</header>
+
+<div class="container">
+
+  <div id="status">Loading chess...</div>
+
+  <div id="board"></div>
+
+  <div class="controls">
+    <button id="undo">↶ Undo</button>
+    <button id="restart">⟳ New Game</button>
+  </div>
+
+  <div class="moves-box">
+    <h3>📜 Move History</h3>
+    <div id="moves">No moves yet.</div>
+  </div>
+
+</div>
+
+</body>
+</html>
