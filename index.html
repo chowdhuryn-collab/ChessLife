@@ -7,188 +7,162 @@
 <title>Chess Arena</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing:border-box; }
 
 body {
-  margin: 0;
-  background: #101522;
-  color: white;
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
+  margin:0;
+  background:#101522;
+  color:white;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
 }
 
 header {
-  text-align: center;
-  padding: 18px 10px;
+  text-align:center;
+  padding:18px 10px;
 }
 
-h1 {
-  color: #f4c95d;
-  margin: 0;
-  font-size: 32px;
-}
-
-.subtitle {
-  color: #aab2c5;
-  margin-top: 6px;
-}
+h1 { color:#f4c95d; margin:0; font-size:32px; }
+.subtitle { color:#aab2c5; margin-top:6px; }
 
 .game {
-  width: min(96vw, 760px);
-  margin: auto;
-  padding: 10px;
+  width:min(96vw,760px);
+  margin:auto;
+  padding:10px;
 }
 
 #status {
-  background: #202b40;
-  padding: 14px;
-  border-radius: 10px;
-  text-align: center;
-  margin-bottom: 12px;
-  font-weight: bold;
+  background:#202b40;
+  padding:14px;
+  border-radius:10px;
+  text-align:center;
+  margin-bottom:12px;
+  font-weight:bold;
 }
 
 .board-wrap {
-  width: 100%;
-  display: flex;
-  justify-content: center;
+  width:100%;
+  display:flex;
+  justify-content:center;
 }
 
 #board {
-  width: min(100%, 680px, calc(100vh - 240px));
-  min-width: 0;
-  aspect-ratio: 1;
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(8, minmax(0, 1fr));
-  border: 5px solid #263248;
-  border-radius: 5px;
-  overflow: hidden;
+  width:min(100%,680px,calc(100vh - 240px));
+  aspect-ratio:1;
+  display:grid;
+  grid-template-columns:repeat(8,minmax(0,1fr));
+  grid-template-rows:repeat(8,minmax(0,1fr));
+  border:5px solid #263248;
+  border-radius:5px;
+  overflow:hidden;
 }
 
 .square {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  min-height: 0;
-  cursor: pointer;
-  user-select: none;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  min-height:0;
+  cursor:pointer;
+  user-select:none;
 }
 
-.light { background: #eeeed2; }
-.dark { background: #769656; }
-
-.selected {
-  background: #f6f669 !important;
-}
+.light { background:#eeeed2; }
+.dark { background:#769656; }
+.selected { background:#f6f669!important; }
 
 .possible::after {
-  content: "";
-  position: absolute;
-  width: 25%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: rgba(20,30,20,.45);
+  content:"";
+  position:absolute;
+  width:25%;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:rgba(20,30,20,.45);
 }
 
 .capture::after {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border: 5px solid rgba(20,30,20,.4);
-  border-radius: 50%;
+  content:"";
+  position:absolute;
+  inset:3px;
+  border:5px solid rgba(20,30,20,.4);
+  border-radius:50%;
 }
 
 .piece {
-  font-family: "DejaVu Sans", "Segoe UI Symbol", serif;
-  font-size: clamp(18px, 8vw, 65px);
-  line-height: 1;
-  z-index: 1;
+  font-family:"DejaVu Sans","Segoe UI Symbol",serif;
+  font-size:clamp(18px,8vw,65px);
+  line-height:1;
+  z-index:1;
 }
 
-.white {
-  color: #fff;
-  text-shadow: 1px 2px 2px #222;
-}
-
-.black {
-  color: #171717;
-  text-shadow: 1px 1px 1px #aaa;
-}
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 14px;
-}
-
-button, select {
-  border: 0;
-  border-radius: 8px;
-  padding: 12px;
-  font-size: 15px;
-}
-
-.controls button {
-  flex: 1;
-  background: #f4c95d;
-  color: #151a25;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:hover {
-  filter: brightness(1.12);
-}
+.white { color:#fff; text-shadow:1px 2px 2px #222; }
+.black { color:#171717; text-shadow:1px 1px 1px #aaa; }
 
 .settings {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 14px;
-  background: #202b40;
-  padding: 12px;
-  border-radius: 9px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-top:14px;
+  background:#202b40;
+  padding:12px;
+  border-radius:9px;
+  flex-wrap:wrap;
 }
 
 .settings select {
-  flex: 1;
-  background: #35445f;
-  color: white;
+  flex:1;
+  min-width:100px;
+  background:#35445f;
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:12px;
 }
 
+.controls {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-top:14px;
+}
+
+button {
+  flex:1;
+  border:0;
+  border-radius:8px;
+  padding:12px;
+  font-size:15px;
+  background:#f4c95d;
+  color:#151a25;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover { filter:brightness(1.12); }
+
 .moves-box {
-  margin-top: 14px;
-  background: #202b40;
-  border-radius: 10px;
-  padding: 15px;
+  margin-top:14px;
+  background:#202b40;
+  border-radius:10px;
+  padding:15px;
 }
 
 .moves-box h3 {
-  margin-top: 0;
-  color: #f4c95d;
+  margin-top:0;
+  color:#f4c95d;
 }
 
 #moves {
-  line-height: 2;
-  overflow-wrap: anywhere;
-  color: #ddd;
+  line-height:2;
+  overflow-wrap:anywhere;
+  color:#ddd;
 }
 
-@media(max-height: 650px) {
-  header { padding: 8px; }
-  h1 { font-size: 25px; }
-  #board { width: min(85vw, calc(100vh - 170px)); }
-}
-
-@media(max-width: 420px) {
-  .settings { flex-wrap: wrap; }
-  .settings select { min-width: 100%; }
+@media(max-height:650px) {
+  header { padding:8px; }
+  h1 { font-size:25px; }
+  #board { width:min(85vw,calc(100vh - 170px)); }
 }
 </style>
 </head>
@@ -197,7 +171,7 @@ button:hover {
 
 <header>
   <h1>♟ CHESS ARENA ♟</h1>
-  <div class="subtitle">Play against the computer!</div>
+  <div class="subtitle">Play chess your way!</div>
 </header>
 
 <main class="game">
@@ -209,7 +183,13 @@ button:hover {
   </div>
 
   <div class="settings">
-    <label for="difficulty">Bot difficulty:</label>
+    <label for="mode">Game Mode:</label>
+    <select id="mode">
+      <option value="bot">Player vs Bot</option>
+      <option value="local">2 Player Local</option>
+    </select>
+
+    <label for="difficulty" id="difficultyLabel">Bot:</label>
     <select id="difficulty">
       <option value="1">Easy</option>
       <option value="2" selected>Medium</option>
@@ -230,8 +210,7 @@ button:hover {
 </main>
 
 <script type="module">
-import { Chess } from
-"https://esm.sh/chess.js@1.4.0";
+import { Chess } from "https://esm.sh/chess.js@1.4.0";
 
 const chess = new Chess();
 
@@ -239,75 +218,57 @@ const board = document.getElementById("board");
 const status = document.getElementById("status");
 const movesBox = document.getElementById("moves");
 const difficulty = document.getElementById("difficulty");
+const mode = document.getElementById("mode");
+const difficultyLabel = document.getElementById("difficultyLabel");
 
 const glyph = {
   K:"♔", Q:"♕", R:"♖", B:"♗", N:"♘", P:"♙",
   k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟"
 };
 
+const values = {
+  p:100,n:320,b:330,r:500,q:900,k:20000
+};
+
 let selected = null;
 let legalSquares = [];
 let thinking = false;
 let moveHistory = [];
-
-const values = {
-  p:100,
-  n:320,
-  b:330,
-  r:500,
-  q:900,
-  k:20000
-};
+let botTimer = null;
 
 function render() {
   board.innerHTML = "";
 
   const files = "abcdefgh";
 
-  for(let row = 0; row < 8; row++) {
-    for(let col = 0; col < 8; col++) {
-
+  for(let row=0;row<8;row++) {
+    for(let col=0;col<8;col++) {
       const square = files[col] + (8-row);
       const piece = chess.get(square);
 
       const cell = document.createElement("div");
-
-      cell.className =
-        "square " +
+      cell.className = "square " +
         ((row+col)%2===0 ? "light":"dark");
 
-      if(selected === square) {
-        cell.classList.add("selected");
-      }
+      if(selected===square) cell.classList.add("selected");
 
       if(legalSquares.includes(square)) {
-        cell.classList.add("possible");
-
-        if(chess.get(square)) {
-          cell.classList.remove("possible");
-          cell.classList.add("capture");
-        }
+        cell.classList.add(piece ? "capture":"possible");
       }
 
       if(piece) {
         const span = document.createElement("span");
+        span.className = "piece " +
+          (piece.color==="w" ? "white":"black");
 
-        span.className =
-          "piece " +
-          (piece.color === "w" ? "white":"black");
-
-        span.textContent =
-          glyph[piece.color === "w"
-            ? piece.type.toUpperCase()
-            : piece.type];
+        span.textContent = glyph[
+          piece.color==="w" ? piece.type.toUpperCase() : piece.type
+        ];
 
         cell.appendChild(span);
       }
 
-      cell.addEventListener("click", () => {
-        clickSquare(square);
-      });
-
+      cell.addEventListener("click",()=>clickSquare(square));
       board.appendChild(cell);
     }
   }
@@ -320,83 +281,71 @@ function updateStatus() {
   if(chess.isCheckmate()) {
     status.textContent =
       "🏆 CHECKMATE! " +
-      (chess.turn() === "w" ? "Black":"White") +
-      " wins!";
-  }
-  else if(chess.isStalemate()) {
-    status.textContent = "DRAW — Stalemate!";
-  }
-  else if(chess.isDraw()) {
+      (chess.turn()==="w" ? "Black":"White") + " wins!";
+  } else if(chess.isDraw()) {
     status.textContent = "DRAW!";
-  }
-  else if(thinking) {
+  } else if(thinking) {
     status.textContent = "🤖 Computer is thinking...";
-  }
-  else {
-    status.textContent =
-      chess.turn() === "w"
-      ? "♙ Your turn — White"
-      : "🤖 Bot's turn — Black";
+  } else {
+    let player;
 
-    if(chess.isCheck()) {
-      status.textContent += " — CHECK!";
+    if(mode.value==="local") {
+      player = chess.turn()==="w" ? "♙ White's turn" : "♟ Black's turn";
+    } else {
+      player = chess.turn()==="w" ? "♙ Your turn" : "🤖 Bot's turn";
     }
+
+    status.textContent = player +
+      (chess.isCheck() ? " — CHECK!" : "");
   }
 }
 
 function updateMoves() {
   movesBox.innerHTML = "";
 
-  if(moveHistory.length === 0) {
+  if(!moveHistory.length) {
     movesBox.textContent = "No moves yet.";
     return;
   }
 
-  moveHistory.forEach((move, i) => {
-    const span = document.createElement("span");
-
-    if(i % 2 === 0) {
-      span.textContent =
-        (Math.floor(i/2)+1) + ". ";
+  moveHistory.forEach((move,i)=>{
+    if(i%2===0) {
+      const number = document.createElement("span");
+      number.textContent = Math.floor(i/2)+1 + ". ";
+      movesBox.appendChild(number);
     }
 
     const notation = document.createElement("b");
     notation.textContent = move.san + " ";
-
-    movesBox.appendChild(span);
     movesBox.appendChild(notation);
   });
 }
 
 function clickSquare(square) {
-  if(thinking || chess.isGameOver() ||
-     chess.turn() !== "w") return;
+  if(thinking || chess.isGameOver()) return;
+
+  if(mode.value==="bot" && chess.turn()!=="w") return;
 
   const piece = chess.get(square);
 
   if(selected) {
     if(legalSquares.includes(square)) {
       let promotion = "q";
-
       const moving = chess.get(selected);
 
-      if(moving?.type === "p" &&
+      if(moving?.type==="p" &&
         (square.endsWith("8") || square.endsWith("1"))) {
 
         const answer = prompt(
-          "Promote to: queen, rook, bishop, or knight?",
+          "Promote to queen, rook, bishop, or knight?",
           "queen"
         );
 
         const choices = {
-          queen:"q",
-          rook:"r",
-          bishop:"b",
-          knight:"n"
+          queen:"q",rook:"r",bishop:"b",knight:"n"
         };
 
-        promotion =
-          choices[(answer || "queen").toLowerCase()] || "q";
+        promotion = choices[(answer||"queen").toLowerCase()] || "q";
       }
 
       try {
@@ -412,7 +361,7 @@ function clickSquare(square) {
           legalSquares = [];
           render();
 
-          if(!chess.isGameOver()) {
+          if(mode.value==="bot" && !chess.isGameOver()) {
             botTurn();
           }
           return;
@@ -420,13 +369,13 @@ function clickSquare(square) {
       } catch(e) {}
     }
 
-    if(piece && piece.color === "w") {
+    if(piece && piece.color===chess.turn()) {
       selectPiece(square);
     } else {
       selected = null;
       legalSquares = [];
     }
-  } else if(piece && piece.color === "w") {
+  } else if(piece && piece.color===chess.turn()) {
     selectPiece(square);
   }
 
@@ -435,67 +384,57 @@ function clickSquare(square) {
 
 function selectPiece(square) {
   selected = square;
-
   legalSquares = chess.moves({
     square,
     verbose:true
-  }).map(move => move.to);
+  }).map(move=>move.to);
 }
 
-// Evaluate position from the bot's perspective.
 function evaluate() {
   if(chess.isCheckmate()) {
-    return chess.turn() === "b" ? -100000 : 100000;
+    return chess.turn()==="b" ? -100000:100000;
   }
 
   if(chess.isDraw()) return 0;
 
   let score = 0;
-  const position = chess.board();
 
-  for(const row of position) {
+  for(const row of chess.board()) {
     for(const piece of row) {
       if(!piece) continue;
-
-      const value = values[piece.type];
-
-      score += piece.color === "b" ? value : -value;
+      score += piece.color==="b"
+        ? values[piece.type] : -values[piece.type];
     }
   }
 
   return score;
 }
 
-// Alpha-beta minimax search.
-function minimax(depth, alpha, beta) {
-  if(depth === 0 || chess.isGameOver()) {
-    return evaluate();
-  }
+function minimax(depth,alpha,beta) {
+  if(depth===0 || chess.isGameOver()) return evaluate();
 
   const moves = chess.moves({verbose:true});
 
-  // Look at captures first to improve pruning.
-  moves.sort((a,b) =>
-    (b.captured ? values[b.captured] : 0) -
-    (a.captured ? values[a.captured] : 0)
+  moves.sort((a,b)=>
+    (b.captured ? values[b.captured]:0) -
+    (a.captured ? values[a.captured]:0)
   );
 
-  if(chess.turn() === "b") {
+  if(chess.turn()==="b") {
     let best = -Infinity;
 
     for(const move of moves) {
       chess.move({
         from:move.from,
         to:move.to,
-        promotion:move.promotion || "q"
+        promotion:move.promotion||"q"
       });
 
-      best = Math.max(best, minimax(depth-1,alpha,beta));
-
+      best = Math.max(best,minimax(depth-1,alpha,beta));
       chess.undo();
 
       alpha = Math.max(alpha,best);
-      if(beta <= alpha) break;
+      if(beta<=alpha) break;
     }
 
     return best;
@@ -506,15 +445,14 @@ function minimax(depth, alpha, beta) {
       chess.move({
         from:move.from,
         to:move.to,
-        promotion:move.promotion || "q"
+        promotion:move.promotion||"q"
       });
 
       best = Math.min(best,minimax(depth-1,alpha,beta));
-
       chess.undo();
 
       beta = Math.min(beta,best);
-      if(beta <= alpha) break;
+      if(beta<=alpha) break;
     }
 
     return best;
@@ -523,37 +461,31 @@ function minimax(depth, alpha, beta) {
 
 function getBotMove() {
   const moves = chess.moves({verbose:true});
-
   if(!moves.length) return null;
 
   const level = Number(difficulty.value);
 
-  // Easy: random legal move.
-  if(level === 1) {
+  if(level===1) {
     return moves[Math.floor(Math.random()*moves.length)];
   }
 
   let bestMove = null;
   let bestScore = -Infinity;
+  const depth = level===2 ? 2:3;
 
-  // Medium searches 2 plies; Hard searches 3.
-  const depth = level === 2 ? 2 : 3;
-
-  // Shuffle to avoid always choosing the first equal move.
-  moves.sort(() => Math.random() - 0.5);
+  moves.sort(()=>Math.random()-0.5);
 
   for(const move of moves) {
     chess.move({
       from:move.from,
       to:move.to,
-      promotion:move.promotion || "q"
+      promotion:move.promotion||"q"
     });
 
     const score = minimax(depth-1,-Infinity,Infinity);
-
     chess.undo();
 
-    if(score > bestScore) {
+    if(score>bestScore) {
       bestScore = score;
       bestMove = move;
     }
@@ -571,8 +503,10 @@ function botTurn() {
   thinking = true;
   render();
 
-  setTimeout(() => {
-    if(chess.turn() !== "b" || chess.isGameOver()) {
+  botTimer = setTimeout(()=>{
+    botTimer = null;
+
+    if(mode.value!=="bot" || chess.turn()!=="b" || chess.isGameOver()) {
       thinking = false;
       render();
       return;
@@ -584,7 +518,7 @@ function botTurn() {
       const result = chess.move({
         from:move.from,
         to:move.to,
-        promotion:move.promotion || "q"
+        promotion:move.promotion||"q"
       });
 
       if(result) moveHistory.push(result);
@@ -594,22 +528,15 @@ function botTurn() {
     selected = null;
     legalSquares = [];
     render();
-
-  }, 150);
+  },150);
 }
 
 function undoMove() {
-  if(thinking) return;
+  if(thinking || moveHistory.length===0) return;
 
-  // Undo the bot move and your previous move.
-  if(chess.turn() === "w" && moveHistory.length >= 2) {
-    chess.undo();
-    moveHistory.pop();
+  const count = mode.value==="bot" ? 2:1;
 
-    chess.undo();
-    moveHistory.pop();
-  }
-  else if(moveHistory.length > 0) {
+  for(let i=0;i<count && moveHistory.length>0;i++) {
     chess.undo();
     moveHistory.pop();
   }
@@ -620,6 +547,8 @@ function undoMove() {
 }
 
 function restartGame() {
+  clearTimeout(botTimer);
+  botTimer = null;
   chess.reset();
 
   selected = null;
@@ -630,9 +559,20 @@ function restartGame() {
   render();
 }
 
+mode.addEventListener("change",()=>{
+  difficulty.style.display =
+    mode.value==="bot" ? "block":"none";
+
+  difficultyLabel.style.display =
+    mode.value==="bot" ? "block":"none";
+
+  restartGame();
+});
+
 document.getElementById("undo").onclick = undoMove;
 document.getElementById("restart").onclick = restartGame;
 
+difficulty.style.display = mode.value==="bot" ? "block":"none";
 render();
 
 </script>
