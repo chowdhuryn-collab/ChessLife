@@ -5,18 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chess Arena</title>
-
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 :root {
   --bg: #0b1220;
   --panel: #172337;
-  --panel2: #202f47;
   --gold: #f4c95d;
   --muted: #aab8cc;
 }
@@ -41,9 +37,7 @@ header h1 {
   margin: 8px;
 }
 
-header p {
-  color: var(--muted);
-}
+header p { color: var(--muted); }
 
 .container {
   max-width: 1150px;
@@ -76,9 +70,7 @@ header p {
   color: var(--muted);
 }
 
-.players b {
-  color: white;
-}
+.players b { color: white; }
 
 .status {
   color: var(--gold);
@@ -123,23 +115,10 @@ header p {
   line-height: 1;
 }
 
-.light {
-  background: #eeeed2;
-  color: #111;
-}
-
-.dark {
-  background: #769656;
-  color: #111;
-}
-
-.selected {
-  background: #f6f669 !important;
-}
-
-.last {
-  box-shadow: inset 0 0 0 4px #f4c95d;
-}
+.light { background: #eeeed2; color: #111; }
+.dark { background: #769656; color: #111; }
+.selected { background: #f6f669 !important; }
+.last { box-shadow: inset 0 0 0 4px #f4c95d; }
 
 .legal::after {
   content: "";
@@ -203,9 +182,7 @@ select {
   line-height: 1.5;
 }
 
-.hidden {
-  display: none !important;
-}
+.hidden { display: none !important; }
 
 .history {
   max-height: 230px;
@@ -223,9 +200,7 @@ select {
   gap: 8px;
 }
 
-.history-row span:first-child {
-  color: var(--muted);
-}
+.history-row span:first-child { color: var(--muted); }
 
 .eval-bar {
   display: flex;
@@ -243,10 +218,7 @@ select {
   transition: width .25s;
 }
 
-#evalBlack {
-  background: #333;
-  flex: 1;
-}
+#evalBlack { background: #333; flex: 1; }
 
 .eval-info {
   display: flex;
@@ -290,22 +262,66 @@ select {
   gap: 5px;
 }
 
+/* PROMOTION CHOICE */
+.promotion-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000b;
+  padding: 20px;
+}
+
+.promotion-box {
+  width: min(100%, 390px);
+  background: #172337;
+  border: 1px solid #536782;
+  border-radius: 18px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 15px 50px #0009;
+}
+
+.promotion-box h2 {
+  color: var(--gold);
+  margin-top: 0;
+}
+
+.promotion-choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.promotion-choice {
+  padding: 12px 4px;
+  margin: 0;
+  font-size: 35px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.promotion-choice span {
+  font-size: 12px;
+}
+
+.cancel-promotion {
+  margin-top: 18px;
+  background: #34445e;
+  color: white;
+  width: 100%;
+}
+
 @media(max-width: 800px) {
-  body {
-    padding: 10px;
-  }
-
-  .container {
-    grid-template-columns: 1fr;
-  }
-
-  header h1 {
-    font-size: 27px;
-  }
-
-  .board-wrap {
-    width: min(100%, 620px);
-  }
+  body { padding: 10px; }
+  .container { grid-template-columns: 1fr; }
+  header h1 { font-size: 27px; }
+  .board-wrap { width: min(100%, 620px); }
 }
 </style>
 </head>
@@ -319,127 +335,129 @@ select {
 
 <div class="container">
 
-  <main>
-    <div class="panel">
-
-      <div class="players">
-        <span>♔ White: <b id="whiteName">Player 1</b></span>
-        <span>♚ Black: <b id="blackName">Player 2</b></span>
-      </div>
-
-      <h3 class="status" id="status">White to move</h3>
-
-      <div class="board-wrap">
-        <div class="board" id="board"></div>
-      </div>
-
-      <p class="small" id="boardHint">
-        Select a piece to see its legal moves.
-      </p>
-
+<main>
+  <div class="panel">
+    <div class="players">
+      <span>♔ White: <b id="whiteName">Player 1</b></span>
+      <span>♚ Black: <b id="blackName">Player 2</b></span>
     </div>
 
-    <div class="panel">
-      <h3>📊 Game Evaluation</h3>
+    <h3 class="status" id="status">White to move</h3>
 
-      <div class="eval-bar">
-        <div id="evalWhite"></div>
-        <div id="evalBlack"></div>
-      </div>
-
-      <div class="eval-info">
-        <span id="evalScore">0.00</span>
-        <span id="moveRating">No moves yet</span>
-      </div>
-
-      <div id="evalExplanation">
-        Make a move to see its evaluation.
-      </div>
+    <div class="board-wrap">
+      <div class="board" id="board"></div>
     </div>
-  </main>
 
-  <aside>
+    <p class="small" id="boardHint">
+      Select a piece to see its legal moves.
+    </p>
+  </div>
 
-    <div class="panel">
-      <h3>🎮 Game Mode</h3>
+  <div class="panel">
+    <h3>📊 Game Evaluation</h3>
 
-      <select id="mode">
-        <option value="bot">Play against Bot</option>
-        <option value="local">Two Players - Same Computer</option>
-        <option value="online">Online Multiplayer</option>
+    <div class="eval-bar">
+      <div id="evalWhite"></div>
+      <div id="evalBlack"></div>
+    </div>
+
+    <div class="eval-info">
+      <span id="evalScore">0.00</span>
+      <span id="moveRating">No moves yet</span>
+    </div>
+
+    <div id="evalExplanation">
+      Make a move to see its evaluation.
+    </div>
+  </div>
+</main>
+
+<aside>
+  <div class="panel">
+    <h3>🎮 Game Mode</h3>
+
+    <select id="mode">
+      <option value="bot">Play against Bot</option>
+      <option value="local">Two Players - Same Computer</option>
+      <option value="online">Online Multiplayer</option>
+    </select>
+
+    <div id="difficultyBox">
+      <p>Bot difficulty</p>
+      <select id="difficulty">
+        <option value="1">Easy</option>
+        <option value="2" selected>Medium</option>
+        <option value="3">Hard</option>
       </select>
+    </div>
+  </div>
 
-      <div id="difficultyBox">
-        <p>Bot difficulty</p>
+  <div class="panel hidden" id="onlinePanel">
+    <h3>🌎 Online Multiplayer</h3>
 
-        <select id="difficulty">
-          <option value="1">Easy</option>
-          <option value="2" selected>Medium</option>
-          <option value="3">Hard</option>
-        </select>
-      </div>
+    <button onclick="createRoom()">Create Room</button>
+
+    <p class="small">Share this code with your friend:</p>
+    <div class="room-code" id="roomCode">-----</div>
+
+    <button onclick="copyRoom()">📋 Copy Code</button>
+
+    <hr style="border-color:#34445e;margin:18px 0">
+
+    <p>Join a friend's room:</p>
+
+    <input
+      id="roomInput"
+      maxlength="5"
+      placeholder="5-character code"
+      style="width:150px;text-transform:uppercase"
+    >
+
+    <button onclick="joinRoom()">Join Room</button>
+
+    <div class="connection" id="connectionStatus">
+      Not connected.
     </div>
 
-    <div class="panel hidden" id="onlinePanel">
-      <h3>🌎 Online Multiplayer</h3>
+    <button onclick="disconnectOnline()">Disconnect</button>
 
-      <button onclick="createRoom()">Create Room</button>
+    <p class="small">
+      Both players need an internet connection.
+    </p>
+  </div>
 
-      <p class="small">Share this code with your friend:</p>
+  <div class="panel">
+    <h3>📜 Move History</h3>
+    <div class="history" id="history">No moves yet.</div>
+  </div>
 
-      <div class="room-code" id="roomCode">-----</div>
+  <div class="panel">
+    <h3>⚙️ Game Controls</h3>
 
-      <div class="actions">
-        <button onclick="copyRoom()">📋 Copy Code</button>
-      </div>
-
-      <hr style="border-color:#34445e;margin:18px 0">
-
-      <p>Join a friend's room:</p>
-
-      <input
-        id="roomInput"
-        maxlength="5"
-        placeholder="5-character code"
-        style="width:150px;text-transform:uppercase"
-      >
-
-      <button onclick="joinRoom()">Join Room</button>
-
-      <div class="connection" id="connectionStatus">
-        Not connected.
-      </div>
-
-      <button onclick="disconnectOnline()">Disconnect</button>
-
-      <p class="small">
-        Both players need an internet connection.
-      </p>
+    <div class="actions">
+      <button onclick="restartGame()">🔄 Restart</button>
+      <button onclick="undoMove()">↩ Undo</button>
+      <button onclick="flipBoard()">🔃 Flip Board</button>
     </div>
 
-    <div class="panel">
-      <h3>📜 Move History</h3>
-      <div class="history" id="history">
-        No moves yet.
-      </div>
-    </div>
+    <p class="small">Undo is unavailable during online games.</p>
+  </div>
+</aside>
 
-    <div class="panel">
-      <h3>⚙️ Game Controls</h3>
+</div>
 
-      <div class="actions">
-        <button onclick="restartGame()">🔄 Restart</button>
-        <button onclick="undoMove()">↩ Undo</button>
-        <button onclick="flipBoard()">🔃 Flip Board</button>
-      </div>
+<!-- PROMOTION PICKER -->
+<div class="promotion-overlay hidden" id="promotionOverlay">
+  <div class="promotion-box">
+    <h2>♟ Pawn Promotion!</h2>
+    <p>Choose exactly which piece you want.</p>
 
-      <p class="small">
-        Undo is unavailable during online games.
-      </p>
-    </div>
+    <div class="promotion-choices" id="promotionChoices"></div>
 
-  </aside>
-
+    <button class="cancel-promotion" onclick="cancelPromotion()">
+      Cancel
+    </button>
+  </div>
 </div>
 
 <script type="module">
@@ -462,7 +480,6 @@ let selected = null;
 let legalMoves = [];
 let lastMove = null;
 let moveHistory = [];
-let moveRatings = [];
 
 let peer = null;
 let connection = null;
@@ -474,8 +491,9 @@ let thinking = false;
 let flipped = false;
 let gameToken = 0;
 
-const boardElement = document.getElementById("board");
+let pendingPromotion = null;
 
+const boardElement = document.getElementById("board");
 const $ = id => document.getElementById(id);
 
 function mode() {
@@ -486,6 +504,8 @@ function setConnection(message) {
   $("connectionStatus").textContent = message;
 }
 
+/* BOARD */
+
 function render() {
   boardElement.innerHTML = "";
 
@@ -493,7 +513,6 @@ function render() {
 
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
-
       const actualRow = flipped ? 7 - row : row;
       const actualCol = flipped ? 7 - col : col;
 
@@ -504,8 +523,8 @@ function render() {
       const piece = board[actualRow][actualCol];
 
       const square = document.createElement("button");
-
       square.type = "button";
+
       square.className =
         "square " +
         ((actualRow + actualCol) % 2 === 0 ? "light" : "dark");
@@ -517,9 +536,7 @@ function render() {
       if (legalMoves.some(m => m.to === position)) {
         square.classList.add("legal");
 
-        if (piece) {
-          square.classList.add("capture");
-        }
+        if (piece) square.classList.add("capture");
       }
 
       if (
@@ -548,9 +565,7 @@ function updateStatus() {
     ? "White to move"
     : "Black to move";
 
-  if (chess.isCheck()) {
-    message += " — CHECK!";
-  }
+  if (chess.isCheck()) message += " — CHECK!";
 
   if (chess.isCheckmate()) {
     message = "🏆 CHECKMATE!";
@@ -562,12 +577,11 @@ function updateStatus() {
 
   $("status").textContent = message;
 
-  if (chess.isGameOver()) {
-    $("boardHint").textContent = "Game over. Restart to play again.";
-  } else {
-    $("boardHint").textContent =
-      thinking ? "Bot is thinking..." : "Select a piece to see its legal moves.";
-  }
+  $("boardHint").textContent = thinking
+    ? "Bot is thinking..."
+    : chess.isGameOver()
+      ? "Game over. Restart to play again."
+      : "Select a piece to see its legal moves.";
 }
 
 function updateHistory() {
@@ -599,14 +613,11 @@ function updateHistory() {
   history.scrollTop = history.scrollHeight;
 }
 
+/* EVALUATION */
+
 function materialScore(game) {
   const values = {
-    p: 100,
-    n: 320,
-    b: 330,
-    r: 500,
-    q: 900,
-    k: 0
+    p:100, n:320, b:330, r:500, q:900, k:0
   };
 
   let score = 0;
@@ -625,10 +636,7 @@ function materialScore(game) {
 }
 
 function updateEvaluation(score, rating, explanation) {
-  const percent = Math.max(
-    0,
-    Math.min(100, 50 + score / 20)
-  );
+  const percent = Math.max(0, Math.min(100, 50 + score / 20));
 
   $("evalWhite").style.width = percent + "%";
   $("evalBlack").style.width = (100 - percent) + "%";
@@ -639,10 +647,59 @@ function updateEvaluation(score, rating, explanation) {
     (display > 0 ? "+" : "") + display.toFixed(2);
 
   $("moveRating").textContent = rating || "Position evaluation";
-
   $("evalExplanation").textContent =
     explanation || "Score is based on material balance.";
 }
+
+/* PROMOTION */
+
+function showPromotion(color, moves, callback) {
+  const overlay = $("promotionOverlay");
+  const choices = $("promotionChoices");
+
+  choices.innerHTML = "";
+
+  const pieces = [
+    { type: "q", name: "Queen" },
+    { type: "r", name: "Rook" },
+    { type: "b", name: "Bishop" },
+    { type: "n", name: "Knight" }
+  ];
+
+  pendingPromotion = callback;
+
+  for (const piece of pieces) {
+    const button = document.createElement("button");
+    button.className = "promotion-choice";
+    button.type = "button";
+
+    button.innerHTML =
+      symbols[color][piece.type] +
+      "<span>" + piece.name + "</span>";
+
+    button.addEventListener("click", () => {
+      const chosen = moves.find(m => m.promotion === piece.type);
+
+      if (!chosen) return;
+
+      const action = pendingPromotion;
+      pendingPromotion = null;
+
+      overlay.classList.add("hidden");
+
+      if (action) action(piece.type);
+    });
+
+    choices.appendChild(button);
+  }
+
+  overlay.classList.remove("hidden");
+}
+
+window.cancelPromotion = function() {
+  pendingPromotion = null;
+  $("promotionOverlay").classList.add("hidden");
+};
 
 /* FAST MOVE HANDLING */
 
@@ -652,11 +709,7 @@ function playMove(from, to, promotion = "q", remote = false) {
   let move;
 
   try {
-    move = chess.move({
-      from,
-      to,
-      promotion
-    });
+    move = chess.move({ from, to, promotion });
   } catch (error) {
     return false;
   }
@@ -673,10 +726,10 @@ function playMove(from, to, promotion = "q", remote = false) {
 
   moveHistory.push(move.san);
 
-  // Update the board immediately.
+  // Update board immediately.
   render();
 
-  // Send the move immediately, BEFORE doing any analysis.
+  // Send the exact move and promotion choice immediately.
   if (!remote && onlineConnected && connection) {
     connection.send({
       type: "move",
@@ -686,32 +739,25 @@ function playMove(from, to, promotion = "q", remote = false) {
     });
   }
 
-  // Online games skip the expensive search.
-  // This keeps both players' boards responsive.
+  // Avoid expensive analysis during online play.
   if (mode() === "online") {
     updateEvaluation(
       materialScore(chess),
       "Online move",
-      "Move sent immediately. Detailed analysis is disabled during online play to keep moves fast."
+      "Move sent immediately. Analysis is kept lightweight for faster online play."
     );
   } else {
-    // Analyze after the board has already updated.
-    const token = gameToken;
-    const beforeMove = chess.history({ verbose: true }).slice(-1)[0];
-
-    setTimeout(() => {
-      if (token !== gameToken || !beforeMove) return;
-
-      updateEvaluation(
-        materialScore(chess),
-        "Move recorded",
-        "Material evaluation. Your board is ready for the next move."
-      );
-    }, 50);
+    updateEvaluation(
+      materialScore(chess),
+      "Move recorded",
+      "Material evaluation."
+    );
   }
 
   return true;
 }
+
+/* CLICKING PIECES */
 
 function clickSquare(position) {
   if (thinking || chess.isGameOver()) return;
@@ -731,14 +777,35 @@ function clickSquare(position) {
   if (mode() === "bot" && chess.turn() === "b") return;
 
   if (selected) {
-    const move = legalMoves.find(m => m.to === position);
+    const possibleMoves = legalMoves.filter(
+      move => move.to === position
+    );
 
-    if (move) {
-      const success = playMove(
-        selected,
-        position,
-        move.promotion || "q"
+    if (possibleMoves.length > 0) {
+      const promotionMoves = possibleMoves.filter(
+        move => move.promotion
       );
+
+      // If this move promotes a pawn, ALWAYS let the player choose.
+      if (promotionMoves.length > 0) {
+        const color = chess.turn();
+
+        showPromotion(color, promotionMoves, promotion => {
+          const success = playMove(
+            selected,
+            position,
+            promotion
+          );
+
+          if (success && mode() === "bot" && !chess.isGameOver()) {
+            botMove();
+          }
+        });
+
+        return;
+      }
+
+      const success = playMove(selected, position);
 
       if (success) {
         if (mode() === "bot" && !chess.isGameOver()) {
@@ -791,7 +858,6 @@ function minimax(game, depth, alpha, beta) {
       );
 
       game.undo();
-
       alpha = Math.max(alpha, best);
 
       if (beta <= alpha) break;
@@ -815,7 +881,6 @@ function minimax(game, depth, alpha, beta) {
     );
 
     game.undo();
-
     beta = Math.min(beta, best);
 
     if (beta <= alpha) break;
@@ -898,24 +963,19 @@ window.restartGame = function(sendToFriend = true) {
   gameToken++;
   thinking = false;
 
+  cancelPromotion();
+
   chess.reset();
 
   selected = null;
   legalMoves = [];
   lastMove = null;
-
   moveHistory = [];
-  moveRatings = [];
 
-  updateEvaluation(0, "New game", "Make your first move.");
-
+  updateEvaluation(0, "Ready", "Make your first move.");
   render();
 
-  if (
-    sendToFriend &&
-    onlineConnected &&
-    connection
-  ) {
+  if (sendToFriend && onlineConnected && connection) {
     connection.send({ type: "restart" });
   }
 };
@@ -927,10 +987,11 @@ window.undoMove = function() {
   gameToken++;
   thinking = false;
 
+  cancelPromotion();
+
   chess.undo();
   moveHistory.pop();
 
-  // If the bot already replied, undo its move too.
   if (mode() === "bot" && chess.turn() === "w" && moveHistory.length) {
     chess.undo();
     moveHistory.pop();
@@ -962,6 +1023,8 @@ window.flipBoard = function() {
   render();
 };
 
+/* MODE SELECTION */
+
 $("mode").addEventListener("change", () => {
   const selectedMode = mode();
 
@@ -979,6 +1042,7 @@ $("mode").addEventListener("change", () => {
   restartGame(false);
 
   $("whiteName").textContent = "Player 1";
+
   $("blackName").textContent =
     selectedMode === "bot" ? "Chess Bot" : "Player 2";
 
@@ -1025,7 +1089,6 @@ function setupConnection(conn) {
 
   conn.on("open", () => {
     onlineConnected = true;
-
     setConnection("🟢 Connected! You can play.");
 
     if (onlineRole === "host") {
@@ -1057,7 +1120,7 @@ function setupConnection(conn) {
         updateEvaluation(
           materialScore(chess),
           "Connected game",
-          "The game position has been synchronized."
+          "Game position synchronized."
         );
 
         render();
@@ -1139,10 +1202,7 @@ window.createRoom = function() {
 window.joinRoom = function() {
   disconnectOnline();
 
-  const code = $("roomInput")
-    .value
-    .trim()
-    .toUpperCase();
+  const code = $("roomInput").value.trim().toUpperCase();
 
   if (!/^[A-HJ-NP-Z2-9]{5}$/.test(code)) {
     setConnection("Enter a valid 5-character room code.");
@@ -1165,9 +1225,7 @@ window.joinRoom = function() {
   });
 
   peer.on("error", error => {
-    setConnection(
-      "Connection error: " + error.type
-    );
+    setConnection("Connection error: " + error.type);
   });
 };
 
@@ -1188,9 +1246,13 @@ window.copyRoom = async function() {
 /* START */
 
 render();
-updateEvaluation(0, "Ready", "Choose a game mode and start playing.");
+
+updateEvaluation(
+  0,
+  "Ready",
+  "Choose a game mode and start playing."
+);
 
 </script>
-
 </body>
 </html>
