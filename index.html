@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,382 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chess Arena</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-
 <style>
 * { box-sizing: border-box; }
-
 :root {
-  --bg: #0b1220;
-  --panel: #172337;
-  --gold: #f4c95d;
-  --muted: #aab8cc;
+  --bg:#0b1220; --panel:#172337; --gold:#f4c95d; --muted:#aab8cc;
 }
-
-body {
-  margin: 0;
-  padding: 20px;
-  background: var(--bg);
-  color: white;
-  font-family: Arial, sans-serif;
-}
-
-header {
-  text-align: center;
-  margin-bottom: 25px;
-}
-
-header h1 {
-  color: var(--gold);
-  font-size: 34px;
-  letter-spacing: 2px;
-  margin: 8px;
-}
-
-header p { color: var(--muted); }
-
-.container {
-  max-width: 1150px;
-  margin: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 650px) minmax(250px, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.panel {
-  background: var(--panel);
-  border: 1px solid #293b56;
-  border-radius: 15px;
-  padding: 16px;
-  margin-bottom: 16px;
-  min-width: 0;
-}
-
-.panel h3 {
-  margin-top: 0;
-  color: var(--gold);
-}
-
-.players {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  color: var(--muted);
-}
-
-.players b { color: white; }
-
-.status {
-  color: var(--gold);
-  font-size: 17px;
-  margin: 17px 0;
-}
-
-/* CHESSBOARD */
-.board-wrap {
-  width: min(100%, 620px);
-  margin: 0 auto;
-  padding: 5px;
-  background: #263449;
-  border: 1px solid #42516a;
-  border-radius: 10px;
-}
-
-.board {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(8, minmax(0, 1fr));
-  overflow: hidden;
-  border-radius: 5px;
-}
-
-.square {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  cursor: pointer;
-  position: relative;
-  user-select: none;
-  font-size: clamp(24px, 6vw, 65px);
-  line-height: 1;
-}
-
-.light { background: #eeeed2; color: #111; }
-.dark { background: #769656; color: #111; }
-.selected { background: #f6f669 !important; }
-.last { box-shadow: inset 0 0 0 4px #f4c95d; }
-
-.legal::after {
-  content: "";
-  width: 25%;
-  height: 25%;
-  position: absolute;
-  background: #253b;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.legal.capture::after {
-  width: 85%;
-  height: 85%;
-  background: transparent;
-  border: 5px solid #253b;
-}
-
-button, input, select {
-  font: inherit;
-  border-radius: 8px;
-  padding: 11px 13px;
-  margin: 4px;
-}
-
-button {
-  background: var(--gold);
-  color: #172033;
-  border: none;
-  font-weight: bold;
-  cursor: pointer;
-  transition: .15s;
-}
-
-button:hover {
-  filter: brightness(1.1);
-  transform: translateY(-1px);
-}
-
-button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-  transform: none;
-}
-
-input, select {
-  background: #293b56;
-  color: white;
-  border: 1px solid #42516a;
-  max-width: 100%;
-}
-
-select {
-  width: 100%;
-  margin: 5px 0;
-}
-
-.small {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-.hidden { display: none !important; }
-
-.history {
-  max-height: 230px;
-  overflow-y: auto;
-  background: #0f1a2b;
-  border-radius: 9px;
-  padding: 12px;
-  line-height: 2;
-  font-size: 14px;
-}
-
-.history-row {
-  display: grid;
-  grid-template-columns: 35px 1fr 1fr;
-  gap: 8px;
-}
-
-.history-row span:first-child { color: var(--muted); }
-
-.eval-bar {
-  display: flex;
-  height: 22px;
-  overflow: hidden;
-  border-radius: 7px;
-  border: 1px solid #68758a;
-  background: #222;
-  margin: 12px 0;
-}
-
-#evalWhite {
-  background: #eee;
-  width: 50%;
-  transition: width .25s;
-}
-
-#evalBlack { background: #333; flex: 1; }
-
-.eval-info {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-#moveRating {
-  color: var(--gold);
-  font-weight: bold;
-}
-
-#evalExplanation {
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: 10px;
-  line-height: 1.5;
-}
-
-.connection {
-  padding: 10px;
-  background: #0f1a2b;
-  border-radius: 8px;
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: 10px;
-}
-
-.room-code {
-  font-size: 28px;
-  letter-spacing: 7px;
-  color: var(--gold);
-  font-weight: bold;
-  margin: 10px 0;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-/* PROMOTION CHOICE */
-.promotion-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #000b;
-  padding: 20px;
-}
-
-.promotion-box {
-  width: min(100%, 390px);
-  background: #172337;
-  border: 1px solid #536782;
-  border-radius: 18px;
-  padding: 24px;
-  text-align: center;
-  box-shadow: 0 15px 50px #0009;
-}
-
-.promotion-box h2 {
-  color: var(--gold);
-  margin-top: 0;
-}
-
-.promotion-choices {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.promotion-choice {
-  padding: 12px 4px;
-  margin: 0;
-  font-size: 35px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
-
-.promotion-choice span {
-  font-size: 12px;
-}
-
-.cancel-promotion {
-  margin-top: 18px;
-  background: #34445e;
-  color: white;
-  width: 100%;
-}
-
-@media(max-width: 800px) {
-  body { padding: 10px; }
-  .container { grid-template-columns: 1fr; }
-  header h1 { font-size: 27px; }
-  .board-wrap { width: min(100%, 620px); }
+body { margin:0; padding:20px; background:var(--bg); color:white; font-family:Arial,sans-serif; }
+header { text-align:center; margin-bottom:25px; }
+header h1 { color:var(--gold); font-size:34px; letter-spacing:2px; margin:8px; }
+header p { color:var(--muted); }
+.container { max-width:1150px; margin:auto; display:grid; grid-template-columns:minmax(0,650px) minmax(250px,1fr); gap:20px; align-items:start; }
+.panel { background:var(--panel); border:1px solid #293b56; border-radius:15px; padding:16px; margin-bottom:16px; min-width:0; }
+.panel h3 { margin-top:0; color:var(--gold); }
+.players { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; color:var(--muted); }
+.players b { color:white; }
+.status { color:var(--gold); font-size:17px; margin:17px 0; }
+.board-wrap { width:min(100%,620px); margin:0 auto; padding:5px; background:#263449; border:1px solid #42516a; border-radius:10px; }
+.board { width:100%; aspect-ratio:1/1; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); grid-template-rows:repeat(8,minmax(0,1fr)); overflow:hidden; border-radius:5px; }
+.square { display:flex; justify-content:center; align-items:center; min-width:0; min-height:0; margin:0; padding:0; border:none; border-radius:0; cursor:pointer; position:relative; user-select:none; font-size:clamp(24px,6vw,65px); line-height:1; }
+.light { background:#eeeed2; color:#111; }
+.dark { background:#769656; color:#111; }
+.selected { background:#f6f669!important; }
+.last { box-shadow:inset 0 0 0 4px #f4c95d; }
+.legal::after { content:""; width:25%; height:25%; position:absolute; background:#253b; border-radius:50%; pointer-events:none; }
+.legal.capture::after { width:85%; height:85%; background:transparent; border:5px solid #253b; }
+button,input,select { font:inherit; border-radius:8px; padding:11px 13px; margin:4px; }
+button { background:var(--gold); color:#172033; border:none; font-weight:bold; cursor:pointer; transition:.15s; }
+button:hover { filter:brightness(1.1); transform:translateY(-1px); }
+button:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+input,select { background:#293b56; color:white; border:1px solid #42516a; max-width:100%; }
+select { width:100%; margin:5px 0; }
+.small { font-size:12px; color:var(--muted); line-height:1.5; }
+.hidden { display:none!important; }
+.promotion-overlay.hidden { display:none!important; }
+.history { max-height:230px; overflow-y:auto; background:#0f1a2b; border-radius:9px; padding:12px; line-height:2; font-size:14px; }
+.history-row { display:grid; grid-template-columns:35px 1fr 1fr; gap:8px; }
+.history-row span:first-child { color:var(--muted); }
+.eval-bar { display:flex; height:22px; overflow:hidden; border-radius:7px; border:1px solid #68758a; background:#222; margin:12px 0; }
+#evalWhite { background:#eee; width:50%; transition:width .25s; }
+#evalBlack { background:#333; flex:1; }
+.eval-info { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+#moveRating { color:var(--gold); font-weight:bold; }
+#evalExplanation { color:var(--muted); font-size:13px; margin-top:10px; line-height:1.5; }
+.connection { padding:10px; background:#0f1a2b; border-radius:8px; color:var(--muted); font-size:13px; margin-top:10px; }
+.room-code { font-size:28px; letter-spacing:7px; color:var(--gold); font-weight:bold; margin:10px 0; }
+.actions { display:flex; flex-wrap:wrap; gap:5px; }
+.promotion-overlay { position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; background:#000b; padding:20px; }
+.promotion-box { width:min(100%,390px); background:#172337; border:1px solid #536782; border-radius:18px; padding:24px; text-align:center; box-shadow:0 15px 50px #0009; }
+.promotion-box h2 { color:var(--gold); margin-top:0; }
+.promotion-choices { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:20px; }
+.promotion-choice { padding:12px 4px; margin:0; font-size:35px; display:flex; flex-direction:column; align-items:center; gap:5px; }
+.promotion-choice span { font-size:12px; }
+.cancel-promotion { margin-top:18px; background:#34445e; color:white; width:100%; }
+@media(max-width:800px) {
+  body { padding:10px; }
+  .container { grid-template-columns:1fr; }
+  header h1 { font-size:27px; }
+  .board-wrap { width:min(100%,620px); }
 }
 </style>
 </head>
-
 <body>
-
 <header>
   <h1>♟ CHESS ARENA</h1>
   <p>A better place to play chess.</p>
 </header>
 
 <div class="container">
-
 <main>
   <div class="panel">
     <div class="players">
       <span>♔ White: <b id="whiteName">Player 1</b></span>
       <span>♚ Black: <b id="blackName">Player 2</b></span>
     </div>
-
     <h3 class="status" id="status">White to move</h3>
-
-    <div class="board-wrap">
-      <div class="board" id="board"></div>
-    </div>
-
-    <p class="small" id="boardHint">
-      Select a piece to see its legal moves.
-    </p>
+    <div class="board-wrap"><div class="board" id="board"></div></div>
+    <p class="small" id="boardHint">Select a piece to see its legal moves.</p>
   </div>
 
   <div class="panel">
     <h3>📊 Game Evaluation</h3>
-
-    <div class="eval-bar">
-      <div id="evalWhite"></div>
-      <div id="evalBlack"></div>
-    </div>
-
+    <div class="eval-bar"><div id="evalWhite"></div><div id="evalBlack"></div></div>
     <div class="eval-info">
       <span id="evalScore">0.00</span>
       <span id="moveRating">No moves yet</span>
     </div>
-
-    <div id="evalExplanation">
-      Make a move to see its evaluation.
-    </div>
+    <div id="evalExplanation">Make a move to see its evaluation.</div>
   </div>
 </main>
 
 <aside>
   <div class="panel">
     <h3>🎮 Game Mode</h3>
-
     <select id="mode">
       <option value="bot">Play against Bot</option>
       <option value="local">Two Players - Same Computer</option>
       <option value="online">Online Multiplayer</option>
     </select>
-
     <div id="difficultyBox">
       <p>Bot difficulty</p>
       <select id="difficulty">
@@ -394,36 +114,17 @@ select {
 
   <div class="panel hidden" id="onlinePanel">
     <h3>🌎 Online Multiplayer</h3>
-
     <button onclick="createRoom()">Create Room</button>
-
     <p class="small">Share this code with your friend:</p>
     <div class="room-code" id="roomCode">-----</div>
-
     <button onclick="copyRoom()">📋 Copy Code</button>
-
     <hr style="border-color:#34445e;margin:18px 0">
-
     <p>Join a friend's room:</p>
-
-    <input
-      id="roomInput"
-      maxlength="5"
-      placeholder="5-character code"
-      style="width:150px;text-transform:uppercase"
-    >
-
+    <input id="roomInput" maxlength="5" placeholder="5-character code" style="width:150px;text-transform:uppercase">
     <button onclick="joinRoom()">Join Room</button>
-
-    <div class="connection" id="connectionStatus">
-      Not connected.
-    </div>
-
+    <div class="connection" id="connectionStatus">Not connected.</div>
     <button onclick="disconnectOnline()">Disconnect</button>
-
-    <p class="small">
-      Both players need an internet connection.
-    </p>
+    <p class="small">Both players need an internet connection.</p>
   </div>
 
   <div class="panel">
@@ -433,30 +134,22 @@ select {
 
   <div class="panel">
     <h3>⚙️ Game Controls</h3>
-
     <div class="actions">
       <button onclick="restartGame()">🔄 Restart</button>
       <button onclick="undoMove()">↩ Undo</button>
       <button onclick="flipBoard()">🔃 Flip Board</button>
     </div>
-
     <p class="small">Undo is unavailable during online games.</p>
   </div>
 </aside>
-
 </div>
 
-<!-- PROMOTION PICKER -->
 <div class="promotion-overlay hidden" id="promotionOverlay">
   <div class="promotion-box">
     <h2>♟ Pawn Promotion!</h2>
     <p>Choose exactly which piece you want.</p>
-
     <div class="promotion-choices" id="promotionChoices"></div>
-
-    <button class="cancel-promotion" onclick="cancelPromotion()">
-      Cancel
-    </button>
+    <button class="cancel-promotion" onclick="cancelPromotion()">Cancel</button>
   </div>
 </div>
 
@@ -464,117 +157,74 @@ select {
 import { Chess } from "https://esm.sh/chess.js@1.4.0";
 
 const chess = new Chess();
-
 const symbols = {
-  w: {
-    k:"♔", q:"♕", r:"♖",
-    b:"♗", n:"♘", p:"♙"
-  },
-  b: {
-    k:"♚", q:"♛", r:"♜",
-    b:"♝", n:"♞", p:"♟"
-  }
+  w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},
+  b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}
 };
 
 let selected = null;
 let legalMoves = [];
 let lastMove = null;
 let moveHistory = [];
-
 let peer = null;
 let connection = null;
 let onlineConnected = false;
 let onlineRole = null;
 let myColor = "w";
-
 let thinking = false;
 let flipped = false;
 let gameToken = 0;
-
 let pendingPromotion = null;
 
 const boardElement = document.getElementById("board");
 const $ = id => document.getElementById(id);
 
-function mode() {
-  return $("mode").value;
-}
-
-function setConnection(message) {
-  $("connectionStatus").textContent = message;
-}
+function mode() { return $("mode").value; }
+function setConnection(message) { $("connectionStatus").textContent = message; }
 
 /* BOARD */
-
 function render() {
   boardElement.innerHTML = "";
-
   const board = chess.board();
 
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 8; col++) {
-      const actualRow = flipped ? 7 - row : row;
-      const actualCol = flipped ? 7 - col : col;
-
+  for (let row=0; row<8; row++) {
+    for (let col=0; col<8; col++) {
+      const actualRow = flipped ? 7-row : row;
+      const actualCol = flipped ? 7-col : col;
       const file = "abcdefgh"[actualCol];
-      const rank = 8 - actualRow;
-      const position = file + rank;
-
+      const rank = 8-actualRow;
+      const position = file+rank;
       const piece = board[actualRow][actualCol];
 
       const square = document.createElement("button");
       square.type = "button";
+      square.className = "square " +
+        ((actualRow+actualCol)%2===0 ? "light" : "dark");
 
-      square.className =
-        "square " +
-        ((actualRow + actualCol) % 2 === 0 ? "light" : "dark");
-
-      if (selected === position) {
-        square.classList.add("selected");
-      }
-
-      if (legalMoves.some(m => m.to === position)) {
+      if (selected===position) square.classList.add("selected");
+      if (legalMoves.some(m=>m.to===position)) {
         square.classList.add("legal");
-
         if (piece) square.classList.add("capture");
       }
-
-      if (
-        lastMove &&
-        (lastMove.from === position || lastMove.to === position)
-      ) {
+      if (lastMove && (lastMove.from===position || lastMove.to===position)) {
         square.classList.add("last");
       }
+      if (piece) square.textContent = symbols[piece.color][piece.type];
 
-      if (piece) {
-        square.textContent = symbols[piece.color][piece.type];
-      }
-
-      square.addEventListener("click", () => clickSquare(position));
-
+      square.addEventListener("click",()=>clickSquare(position));
       boardElement.appendChild(square);
     }
   }
-
   updateStatus();
   updateHistory();
 }
 
 function updateStatus() {
-  let message = chess.turn() === "w"
-    ? "White to move"
-    : "Black to move";
-
+  let message = chess.turn()==="w" ? "White to move" : "Black to move";
   if (chess.isCheck()) message += " — CHECK!";
-
-  if (chess.isCheckmate()) {
-    message = "🏆 CHECKMATE!";
-  } else if (chess.isStalemate()) {
-    message = "DRAW — STALEMATE";
-  } else if (chess.isDraw()) {
-    message = "DRAW!";
-  }
-
+  if (chess.isCheckmate()) message = "🏆 CHECKMATE!";
+  else if (chess.isStalemate()) message = "DRAW — STALEMATE";
+  else if (chess.isDraw()) message = "DRAW!";
   $("status").textContent = message;
 
   $("boardHint").textContent = thinking
@@ -587,83 +237,59 @@ function updateStatus() {
 function updateHistory() {
   const history = $("history");
   history.innerHTML = "";
-
   if (!moveHistory.length) {
     history.textContent = "No moves yet.";
     return;
   }
-
-  for (let i = 0; i < moveHistory.length; i += 2) {
+  for (let i=0; i<moveHistory.length; i+=2) {
     const row = document.createElement("div");
     row.className = "history-row";
-
     const number = document.createElement("span");
-    number.textContent = (i / 2 + 1) + ".";
-
+    number.textContent = (i/2+1)+".";
     const white = document.createElement("span");
     white.textContent = moveHistory[i];
-
     const black = document.createElement("span");
-    black.textContent = moveHistory[i + 1] || "";
-
-    row.append(number, white, black);
+    black.textContent = moveHistory[i+1] || "";
+    row.append(number,white,black);
     history.appendChild(row);
   }
-
   history.scrollTop = history.scrollHeight;
 }
 
 /* EVALUATION */
-
 function materialScore(game) {
-  const values = {
-    p:100, n:320, b:330, r:500, q:900, k:0
-  };
-
+  const values = {p:100,n:320,b:330,r:500,q:900,k:0};
   let score = 0;
-
   for (const row of game.board()) {
     for (const piece of row) {
       if (!piece) continue;
-
-      score += piece.color === "w"
-        ? values[piece.type]
-        : -values[piece.type];
+      score += piece.color==="w" ? values[piece.type] : -values[piece.type];
     }
   }
-
   return score;
 }
 
-function updateEvaluation(score, rating, explanation) {
-  const percent = Math.max(0, Math.min(100, 50 + score / 20));
-
-  $("evalWhite").style.width = percent + "%";
-  $("evalBlack").style.width = (100 - percent) + "%";
-
-  const display = score / 100;
-
-  $("evalScore").textContent =
-    (display > 0 ? "+" : "") + display.toFixed(2);
-
+function updateEvaluation(score,rating,explanation) {
+  const percent = Math.max(0,Math.min(100,50+score/20));
+  $("evalWhite").style.width = percent+"%";
+  $("evalBlack").style.width = (100-percent)+"%";
+  const display = score/100;
+  $("evalScore").textContent = (display>0?"+":"")+display.toFixed(2);
   $("moveRating").textContent = rating || "Position evaluation";
-  $("evalExplanation").textContent =
-    explanation || "Score is based on material balance.";
+  $("evalExplanation").textContent = explanation || "Score is based on material balance.";
 }
 
-/* PROMOTION */
-
-function showPromotion(color, moves, callback) {
+/* PROMOTION PICKER */
+function showPromotion(color,moves,callback) {
   const overlay = $("promotionOverlay");
   const choices = $("promotionChoices");
-
   choices.innerHTML = "";
 
   const pieces = [
-    { type: "q", name: "Queen" },
-    { type: "r", name: "Rook" },
-    { type: "b", name: "Bishop" },
-    { type: "n", name: "Knight" }
+    {type:"q",name:"Queen"},
+    {type:"r",name:"Rook"},
+    {type:"b",name:"Bishop"},
+    {type:"n",name:"Knight"}
   ];
 
   pendingPromotion = callback;
@@ -672,27 +298,18 @@ function showPromotion(color, moves, callback) {
     const button = document.createElement("button");
     button.className = "promotion-choice";
     button.type = "button";
+    button.innerHTML = symbols[color][piece.type]+"<span>"+piece.name+"</span>";
 
-    button.innerHTML =
-      symbols[color][piece.type] +
-      "<span>" + piece.name + "</span>";
-
-    button.addEventListener("click", () => {
-      const chosen = moves.find(m => m.promotion === piece.type);
-
+    button.addEventListener("click",()=>{
+      const chosen = moves.find(m=>m.promotion===piece.type);
       if (!chosen) return;
-
       const action = pendingPromotion;
       pendingPromotion = null;
-
       overlay.classList.add("hidden");
-
       if (action) action(piece.type);
     });
-
     choices.appendChild(button);
   }
-
   overlay.classList.remove("hidden");
 }
 
@@ -702,319 +319,205 @@ window.cancelPromotion = function() {
 };
 
 /* FAST MOVE HANDLING */
-
-function playMove(from, to, promotion = "q", remote = false) {
+function playMove(from,to,promotion="q",remote=false) {
   if (chess.isGameOver()) return false;
-
   let move;
-
   try {
-    move = chess.move({ from, to, promotion });
+    move = chess.move({from,to,promotion});
   } catch (error) {
     return false;
   }
-
   if (!move) return false;
 
-  lastMove = {
-    from: move.from,
-    to: move.to
-  };
-
+  lastMove = {from:move.from,to:move.to};
   selected = null;
   legalMoves = [];
-
   moveHistory.push(move.san);
-
-  // Update board immediately.
   render();
 
-  // Send the exact move and promotion choice immediately.
   if (!remote && onlineConnected && connection) {
     connection.send({
-      type: "move",
-      from: move.from,
-      to: move.to,
-      promotion: move.promotion || "q"
+      type:"move",
+      from:move.from,
+      to:move.to,
+      promotion:move.promotion || "q"
     });
   }
 
-  // Avoid expensive analysis during online play.
-  if (mode() === "online") {
-    updateEvaluation(
-      materialScore(chess),
-      "Online move",
-      "Move sent immediately. Analysis is kept lightweight for faster online play."
-    );
+  if (mode()==="online") {
+    updateEvaluation(materialScore(chess),"Online move","Move sent immediately. Analysis is kept lightweight for faster online play.");
   } else {
-    updateEvaluation(
-      materialScore(chess),
-      "Move recorded",
-      "Material evaluation."
-    );
+    updateEvaluation(materialScore(chess),"Move recorded","Material evaluation.");
   }
-
   return true;
 }
 
 /* CLICKING PIECES */
-
 function clickSquare(position) {
-  if (thinking || chess.isGameOver()) return;
+  if (thinking || chess.isGameOver() || pendingPromotion) return;
 
-  if (mode() === "online") {
+  if (mode()==="online") {
     if (!onlineConnected) {
       $("boardHint").textContent = "Connect to a friend first.";
       return;
     }
-
-    if (chess.turn() !== myColor) {
+    if (chess.turn()!==myColor) {
       $("boardHint").textContent = "Wait for your opponent's move.";
       return;
     }
   }
 
-  if (mode() === "bot" && chess.turn() === "b") return;
+  if (mode()==="bot" && chess.turn()==="b") return;
 
   if (selected) {
-    const possibleMoves = legalMoves.filter(
-      move => move.to === position
-    );
+    const possibleMoves = legalMoves.filter(move=>move.to===position);
 
-    if (possibleMoves.length > 0) {
-      const promotionMoves = possibleMoves.filter(
-        move => move.promotion
-      );
+    if (possibleMoves.length>0) {
+      // FIX: detect promotion directly from the pawn and destination square.
+      const movingPiece = chess.get(selected);
+      const reachesLastRank = movingPiece &&
+        movingPiece.type==="p" &&
+        ((movingPiece.color==="w" && position[1]==="8") ||
+         (movingPiece.color==="b" && position[1]==="1"));
 
-      // If this move promotes a pawn, ALWAYS let the player choose.
-      if (promotionMoves.length > 0) {
-        const color = chess.turn();
+      if (reachesLastRank) {
+        const from = selected;
+        const to = position;
+        const color = movingPiece.color;
+        const promotionMoves = ["q","r","b","n"].map(type=>({
+          from,to,promotion:type
+        }));
 
-        showPromotion(color, promotionMoves, promotion => {
-          const success = playMove(
-            selected,
-            position,
-            promotion
-          );
-
-          if (success && mode() === "bot" && !chess.isGameOver()) {
-            botMove();
-          }
+        showPromotion(color,promotionMoves,promotion=>{
+          const success = playMove(from,to,promotion);
+          if (success && mode()==="bot" && !chess.isGameOver()) botMove();
         });
-
         return;
       }
 
-      const success = playMove(selected, position);
-
+      const success = playMove(selected,position);
       if (success) {
-        if (mode() === "bot" && !chess.isGameOver()) {
-          botMove();
-        }
+        if (mode()==="bot" && !chess.isGameOver()) botMove();
         return;
       }
     }
   }
 
   const piece = chess.get(position);
-
-  if (piece && piece.color === chess.turn()) {
+  if (piece && piece.color===chess.turn()) {
     selected = position;
-
-    legalMoves = chess.moves({
-      square: position,
-      verbose: true
-    });
+    legalMoves = chess.moves({square:position,verbose:true});
   } else {
     selected = null;
     legalMoves = [];
   }
-
   render();
 }
 
 /* BOT */
+function minimax(game,depth,alpha,beta) {
+  if (depth===0 || game.isGameOver()) return materialScore(game);
+  const moves = game.moves({verbose:true});
 
-function minimax(game, depth, alpha, beta) {
-  if (depth === 0 || game.isGameOver()) {
-    return materialScore(game);
-  }
-
-  const moves = game.moves({ verbose: true });
-
-  if (game.turn() === "w") {
+  if (game.turn()==="w") {
     let best = -Infinity;
-
     for (const move of moves) {
-      game.move({
-        from: move.from,
-        to: move.to,
-        promotion: move.promotion || "q"
-      });
-
-      best = Math.max(
-        best,
-        minimax(game, depth - 1, alpha, beta)
-      );
-
+      game.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
+      best = Math.max(best,minimax(game,depth-1,alpha,beta));
       game.undo();
-      alpha = Math.max(alpha, best);
-
-      if (beta <= alpha) break;
+      alpha = Math.max(alpha,best);
+      if (beta<=alpha) break;
     }
-
     return best;
   }
 
   let best = Infinity;
-
   for (const move of moves) {
-    game.move({
-      from: move.from,
-      to: move.to,
-      promotion: move.promotion || "q"
-    });
-
-    best = Math.min(
-      best,
-      minimax(game, depth - 1, alpha, beta)
-    );
-
+    game.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
+    best = Math.min(best,minimax(game,depth-1,alpha,beta));
     game.undo();
-    beta = Math.min(beta, best);
-
-    if (beta <= alpha) break;
+    beta = Math.min(beta,best);
+    if (beta<=alpha) break;
   }
-
   return best;
 }
 
 function getBotMove() {
-  const moves = chess.moves({ verbose: true });
-
+  const moves = chess.moves({verbose:true});
   if (!moves.length) return null;
-
   const depth = Number($("difficulty").value);
-
   let bestScore = Infinity;
   let bestMoves = [];
 
   for (const move of moves) {
-    chess.move({
-      from: move.from,
-      to: move.to,
-      promotion: move.promotion || "q"
-    });
-
-    const score = minimax(
-      chess,
-      depth - 1,
-      -Infinity,
-      Infinity
-    );
-
+    chess.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
+    const score = minimax(chess,depth-1,-Infinity,Infinity);
     chess.undo();
 
-    if (score < bestScore) {
+    if (score<bestScore) {
       bestScore = score;
       bestMoves = [move];
-    } else if (score === bestScore) {
+    } else if (score===bestScore) {
       bestMoves.push(move);
     }
   }
-
-  return bestMoves[
-    Math.floor(Math.random() * bestMoves.length)
-  ];
+  return bestMoves[Math.floor(Math.random()*bestMoves.length)];
 }
 
 function botMove() {
   if (thinking || chess.isGameOver()) return;
-
   thinking = true;
   updateStatus();
-
   const token = gameToken;
 
-  setTimeout(() => {
-    if (token !== gameToken) {
+  setTimeout(()=>{
+    if (token!==gameToken) {
       thinking = false;
       return;
     }
-
     const move = getBotMove();
-
-    if (move) {
-      playMove(
-        move.from,
-        move.to,
-        move.promotion || "q"
-      );
-    }
-
+    if (move) playMove(move.from,move.to,move.promotion||"q");
     thinking = false;
     updateStatus();
-  }, 100);
+  },100);
 }
 
 /* GAME CONTROLS */
-
-window.restartGame = function(sendToFriend = true) {
+window.restartGame = function(sendToFriend=true) {
   gameToken++;
   thinking = false;
-
   cancelPromotion();
-
   chess.reset();
-
   selected = null;
   legalMoves = [];
   lastMove = null;
   moveHistory = [];
-
-  updateEvaluation(0, "Ready", "Make your first move.");
+  updateEvaluation(0,"Ready","Make your first move.");
   render();
-
-  if (sendToFriend && onlineConnected && connection) {
-    connection.send({ type: "restart" });
-  }
+  if (sendToFriend && onlineConnected && connection) connection.send({type:"restart"});
 };
 
 window.undoMove = function() {
-  if (mode() === "online") return;
-  if (!moveHistory.length) return;
-
+  if (mode()==="online" || !moveHistory.length) return;
   gameToken++;
   thinking = false;
-
   cancelPromotion();
-
   chess.undo();
   moveHistory.pop();
 
-  if (mode() === "bot" && chess.turn() === "w" && moveHistory.length) {
+  if (mode()==="bot" && chess.turn()==="w" && moveHistory.length) {
     chess.undo();
     moveHistory.pop();
   }
 
   selected = null;
   legalMoves = [];
-
-  const history = chess.history({ verbose: true });
-
+  const history = chess.history({verbose:true});
   lastMove = history.length
-    ? {
-        from: history[history.length - 1].from,
-        to: history[history.length - 1].to
-      }
+    ? {from:history[history.length-1].from,to:history[history.length-1].to}
     : null;
 
-  updateEvaluation(
-    materialScore(chess),
-    "Position restored",
-    "The previous move was undone."
-  );
-
+  updateEvaluation(materialScore(chess),"Position restored","The previous move was undone.");
   render();
 };
 
@@ -1024,45 +527,24 @@ window.flipBoard = function() {
 };
 
 /* MODE SELECTION */
-
-$("mode").addEventListener("change", () => {
+$("mode").addEventListener("change",()=>{
   const selectedMode = mode();
-
-  $("difficultyBox").classList.toggle(
-    "hidden",
-    selectedMode !== "bot"
-  );
-
-  $("onlinePanel").classList.toggle(
-    "hidden",
-    selectedMode !== "online"
-  );
-
+  $("difficultyBox").classList.toggle("hidden",selectedMode!=="bot");
+  $("onlinePanel").classList.toggle("hidden",selectedMode!=="online");
   disconnectOnline();
   restartGame(false);
-
   $("whiteName").textContent = "Player 1";
-
-  $("blackName").textContent =
-    selectedMode === "bot" ? "Chess Bot" : "Player 2";
-
-  if (selectedMode === "online") {
-    $("boardHint").textContent =
-      "Create a room or join your friend's room.";
+  $("blackName").textContent = selectedMode==="bot" ? "Chess Bot" : "Player 2";
+  if (selectedMode==="online") {
+    $("boardHint").textContent = "Create a room or join your friend's room.";
   }
 });
 
 /* ONLINE MULTIPLAYER */
-
 function randomRoom() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-
   let code = "";
-
-  for (let i = 0; i < 5; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)];
-  }
-
+  for (let i=0;i<5;i++) code += chars[Math.floor(Math.random()*chars.length)];
   return code;
 }
 
@@ -1071,15 +553,12 @@ window.disconnectOnline = function() {
     connection.close();
     connection = null;
   }
-
   if (peer) {
     peer.destroy();
     peer = null;
   }
-
   onlineConnected = false;
   onlineRole = null;
-
   setConnection("Not connected.");
   $("roomCode").textContent = "-----";
 };
@@ -1087,123 +566,82 @@ window.disconnectOnline = function() {
 function setupConnection(conn) {
   connection = conn;
 
-  conn.on("open", () => {
+  conn.on("open",()=>{
     onlineConnected = true;
     setConnection("🟢 Connected! You can play.");
-
-    if (onlineRole === "host") {
-      conn.send({
-        type: "sync",
-        fen: chess.fen(),
-        history: moveHistory,
-        lastMove
-      });
+    if (onlineRole==="host") {
+      conn.send({type:"sync",fen:chess.fen(),history:moveHistory,lastMove});
     }
   });
 
-  conn.on("data", data => {
-    if (!data || typeof data !== "object") return;
+  conn.on("data",data=>{
+    if (!data || typeof data!=="object") return;
 
-    if (data.type === "sync" && onlineRole === "guest") {
+    if (data.type==="sync" && onlineRole==="guest") {
       try {
         chess.load(data.fen);
-
-        moveHistory = Array.isArray(data.history)
-          ? data.history
-          : [];
-
+        moveHistory = Array.isArray(data.history) ? data.history : [];
         lastMove = data.lastMove || null;
-
         selected = null;
         legalMoves = [];
-
-        updateEvaluation(
-          materialScore(chess),
-          "Connected game",
-          "Game position synchronized."
-        );
-
+        updateEvaluation(materialScore(chess),"Connected game","Game position synchronized.");
         render();
       } catch (error) {
         setConnection("Could not synchronize the game.");
       }
     }
 
-    if (data.type === "move") {
-      if (chess.turn() === myColor) return;
-
-      const success = playMove(
-        data.from,
-        data.to,
-        data.promotion || "q",
-        true
-      );
-
-      if (!success) {
-        setConnection("Received a move that could not be applied.");
-      }
+    if (data.type==="move") {
+      if (chess.turn()===myColor) return;
+      const success = playMove(data.from,data.to,data.promotion||"q",true);
+      if (!success) setConnection("Received a move that could not be applied.");
     }
 
-    if (data.type === "restart") {
+    if (data.type==="restart") {
       restartGame(false);
       setConnection("Opponent started a new game.");
     }
   });
 
-  conn.on("close", () => {
+  conn.on("close",()=>{
     onlineConnected = false;
     setConnection("Opponent disconnected.");
   });
-
-  conn.on("error", () => {
+  conn.on("error",()=>{
     setConnection("Connection error. Try reconnecting.");
   });
 }
 
 window.createRoom = function() {
   disconnectOnline();
-
   const code = randomRoom();
-
   $("roomCode").textContent = code;
   $("roomInput").value = code;
-
   onlineRole = "host";
   myColor = "w";
-
   $("whiteName").textContent = "You";
   $("blackName").textContent = "Friend";
-
   setConnection("Creating room...");
-
   peer = new Peer(code);
 
-  peer.on("open", () => {
+  peer.on("open",()=>{
     setConnection("🟡 Room ready! Waiting for your friend...");
   });
-
-  peer.on("connection", conn => {
+  peer.on("connection",conn=>{
     if (connection) {
       conn.close();
       return;
     }
-
     setupConnection(conn);
   });
-
-  peer.on("error", error => {
-    setConnection(
-      "Room error: " + error.type +
-      ". Try creating another room."
-    );
+  peer.on("error",error=>{
+    setConnection("Room error: "+error.type+". Try creating another room.");
   });
 };
 
 window.joinRoom = function() {
   disconnectOnline();
-
   const code = $("roomInput").value.trim().toUpperCase();
-
   if (!/^[A-HJ-NP-Z2-9]{5}$/.test(code)) {
     setConnection("Enter a valid 5-character room code.");
     return;
@@ -1211,29 +649,23 @@ window.joinRoom = function() {
 
   onlineRole = "guest";
   myColor = "b";
-
   $("whiteName").textContent = "Friend";
   $("blackName").textContent = "You";
-
   setConnection("Connecting to room...");
-
   peer = new Peer();
 
-  peer.on("open", () => {
+  peer.on("open",()=>{
     connection = peer.connect(code);
     setupConnection(connection);
   });
-
-  peer.on("error", error => {
-    setConnection("Connection error: " + error.type);
+  peer.on("error",error=>{
+    setConnection("Connection error: "+error.type);
   });
 };
 
 window.copyRoom = async function() {
   const code = $("roomCode").textContent;
-
-  if (!code || code === "-----") return;
-
+  if (!code || code==="-----") return;
   try {
     await navigator.clipboard.writeText(code);
     setConnection("Room code copied!");
@@ -1244,15 +676,8 @@ window.copyRoom = async function() {
 };
 
 /* START */
-
 render();
-
-updateEvaluation(
-  0,
-  "Ready",
-  "Choose a game mode and start playing."
-);
-
+updateEvaluation(0,"Ready","Choose a game mode and start playing.");
 </script>
 </body>
 </html>
